@@ -1,93 +1,318 @@
 @import "tailwindcss";
 @plugin "@tailwindcss/typography";
 
-/* ── 明日香主题色系统 ── */
+/* ═══════════════════════════════════════════════════════════
+   EVA Unit-02 / 明日香  —  完整视觉系统
+   Designed: bold, geometric, neon-accented, high-energy
+   ═══════════════════════════════════════════════════════════ */
+
+/* ── 亮色模式 ── */
 :root {
-  --asuka-red: #e8323a;
-  --asuka-red-light: #ff6b6b;
-  --asuka-orange: #f5a623;
-  --asuka-pink: #ff8fa3;
-  --asuka-bg-warm: #fff8f0;
+  /* 核心色 — 明日香红 / EVA Signal */
+  --eva-crimson: #DA291C;
+  --eva-crimson-bright: #FF1744;
+  --eva-crimson-deep: #B71C1C;
+  --eva-crimson-glow: rgba(218, 41, 28, 0.2);
+
+  /* 辅助色 — 火焰橙 / 金 */
+  --eva-flame: #FF6D00;
+  --eva-flame-bright: #FF9100;
+  --eva-gold: #FFAB00;
+  --eva-gold-glow: rgba(255, 171, 0, 0.15);
+  --eva-magenta: #E91E8C;
+
+  /* 中性色 — Light 主题 */
+  --eva-bg: #FEFCF6;
+  --eva-bg-alt: #FFF5EE;
+  --eva-surface: #FFFFFF;
+  --eva-surface-hover: #FFF0EE;
+  --eva-border: #F0E8E0;
+  --eva-border-light: #F8F0E8;
+
+  /* 文字 */
+  --eva-text: #1A0A0A;
+  --eva-text-secondary: #5A4A4A;
+  --eva-text-muted: #9A8A8A;
+  --eva-text-inverse: #FFFFFF;
+
+  /* 阴影 & 发光 */
+  --eva-shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.06);
+  --eva-shadow-md: 0 4px 16px rgba(218, 41, 28, 0.1);
+  --eva-shadow-lg: 0 8px 32px rgba(218, 41, 28, 0.15);
+  --eva-glow-red: 0 0 20px rgba(218, 41, 28, 0.15);
+  --eva-glow-orange: 0 0 20px rgba(255, 109, 0, 0.12);
+
+  /* 动效 */
+  --eva-ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
-/* ── 全局样式 ── */
+/* ── 暗色模式 — 这才是 EVA 的灵魂 ── */
+:root.dark {
+  --eva-bg: #08080F;
+  --eva-bg-alt: #0F0F1A;
+  --eva-surface: #141420;
+  --eva-surface-hover: #1A1A2E;
+  --eva-border: #2A2A3E;
+  --eva-border-light: #1A1A2A;
+  --eva-text: #EAEAF0;
+  --eva-text-secondary: #A0A0B8;
+  --eva-text-muted: #606078;
+  --eva-crimson-glow: rgba(218, 41, 28, 0.35);
+  --eva-gold-glow: rgba(255, 171, 0, 0.25);
+  --eva-shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.3);
+  --eva-shadow-md: 0 4px 16px rgba(218, 41, 28, 0.2);
+  --eva-shadow-lg: 0 8px 32px rgba(218, 41, 28, 0.3);
+  --eva-glow-red: 0 0 30px rgba(218, 41, 28, 0.3);
+  --eva-glow-orange: 0 0 30px rgba(255, 109, 0, 0.25);
+}
+
+/* ── Tailwind v4 主题 Token ── */
+@theme inline {
+  --color-eva-crimson: var(--eva-crimson);
+  --color-eva-crimson-bright: var(--eva-crimson-bright);
+  --color-eva-flame: var(--eva-flame);
+  --color-eva-gold: var(--eva-gold);
+  --color-eva-magenta: var(--eva-magenta);
+  --font-sans: "Noto Sans SC", system-ui, -apple-system, sans-serif;
+
+  --animate-eva-float: eva-float 4s var(--eva-ease-spring) infinite;
+  --animate-eva-glow-pulse: eva-glow-pulse 2s ease-in-out infinite;
+  --animate-eva-drift: eva-drift 6s ease-in-out infinite;
+  --animate-eva-sparkle: eva-sparkle 3s ease-in-out infinite;
+}
+
+/* ── Tailwind dark: variant → class-based ── */
+@custom-variant dark (&:is(.dark *));
+
+/* ═══════════════════════════════════════════════
+   关键帧动画 — EVA 风格
+   ═══════════════════════════════════════════════ */
+
+@keyframes eva-float {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-10px); }
+}
+
+@keyframes eva-glow-pulse {
+  0%, 100% { box-shadow: 0 0 8px var(--eva-crimson-glow); }
+  50% { box-shadow: 0 0 25px var(--eva-crimson-glow), 0 0 50px var(--eva-crimson-glow); }
+}
+
+@keyframes eva-drift {
+  0%, 100% { transform: translate(0, 0) rotate(0deg); }
+  33% { transform: translate(10px, -15px) rotate(1deg); }
+  66% { transform: translate(-5px, -8px) rotate(-0.5deg); }
+}
+
+@keyframes eva-sparkle {
+  0%, 100% { opacity: 0.3; transform: scale(0.8); }
+  50% { opacity: 1; transform: scale(1.2); }
+}
+
+@keyframes eva-rotate {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes eva-reveal {
+  from { clip-path: inset(0 100% 0 0); }
+  to { clip-path: inset(0 0 0 0); }
+}
+
+/* ═══════════════════════════════════════════════
+   全局基础
+   ═══════════════════════════════════════════════ */
+
 body {
   font-family: "Noto Sans SC", system-ui, -apple-system, sans-serif;
+  background-color: var(--eva-bg);
+  color: var(--eva-text);
+  transition: background-color 0.3s ease, color 0.3s ease;
 }
 
-/* ── Prose 风格定制（文章内容） ── */
+/* ═══════════════════════════════════════════════
+   EVA 装饰元素
+   ═══════════════════════════════════════════════ */
+
+/* ── 对角线科技纹理 ── */
+.eva-grid {
+  background-image:
+    linear-gradient(rgba(218, 41, 28, 0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(218, 41, 28, 0.03) 1px, transparent 1px);
+  background-size: 40px 40px;
+}
+.dark .eva-grid {
+  background-image:
+    linear-gradient(rgba(218, 41, 28, 0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(218, 41, 28, 0.06) 1px, transparent 1px);
+}
+
+/* ── EVA 角标装饰 ── */
+.eva-corner {
+  position: relative;
+}
+.eva-corner::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 32px;
+  height: 32px;
+  border-top: 2px solid var(--eva-crimson);
+  border-right: 2px solid var(--eva-crimson);
+  opacity: 0.25;
+  transition: opacity 0.3s;
+}
+.eva-corner::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 32px;
+  height: 32px;
+  border-bottom: 2px solid var(--eva-crimson);
+  border-left: 2px solid var(--eva-crimson);
+  opacity: 0.25;
+  transition: opacity 0.3s;
+}
+.eva-corner:hover::before,
+.eva-corner:hover::after {
+  opacity: 0.5;
+}
+
+/* ── Header 底部双线 ── */
+.header-underline {
+  position: relative;
+}
+.header-underline::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, var(--eva-crimson), var(--eva-flame), transparent 80%);
+}
+
+/* ── 发光按钮阴影 ── */
+.btn-glow {
+  transition: all 0.3s var(--eva-ease-spring);
+}
+.btn-glow:hover {
+  box-shadow: var(--eva-glow-red);
+  transform: translateY(-2px) scale(1.02);
+}
+.btn-glow:active {
+  transform: translateY(0) scale(0.98);
+}
+
+/* ── 霓虹文字发光（暗色用） ── */
+.neon-text {
+  text-shadow: 0 0 7px var(--eva-crimson), 0 0 20px rgba(218, 41, 28, 0.3);
+}
+
+/* ── 渐变文字 ── */
+.gradient-text {
+  background: linear-gradient(135deg, var(--eva-crimson), var(--eva-flame));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* ── 卡片 crimson 装饰条 ── */
+.card-accent {
+  position: relative;
+}
+.card-accent::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  background: linear-gradient(180deg, var(--eva-crimson), var(--eva-flame));
+  border-radius: 0 3px 3px 0;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+.card-accent:hover::before {
+  opacity: 1;
+}
+
+/* ── 头像光晕 ── */
+.avatar-ring {
+  border-radius: 9999px;
+  transition: box-shadow 0.4s var(--eva-ease-spring);
+}
+.avatar-ring:hover {
+  box-shadow: 0 0 0 3px var(--eva-crimson), var(--eva-glow-red);
+}
+
+/* ── Section 标题装饰 ── */
+.heading-line {
+  position: relative;
+  display: inline-block;
+}
+.heading-line::after {
+  content: '';
+  position: absolute;
+  bottom: -4px;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, var(--eva-crimson), var(--eva-flame), transparent);
+  border-radius: 1px;
+}
+
+/* ── 选中色 ── */
+::selection {
+  background: var(--eva-crimson);
+  color: white;
+}
+
+/* ── 滚动条 ── */
+::-webkit-scrollbar { width: 8px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb {
+  background: var(--eva-border);
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--eva-text-muted);
+}
+
+/* ═══════════════════════════════════════════════
+   Prose 排版
+   ═══════════════════════════════════════════════ */
+
 .prose {
-  --tw-prose-body: #374151;
-  --tw-prose-headings: #1f2937;
-  --tw-prose-links: #e8323a;
-  --tw-prose-bold: #111827;
-  --tw-prose-code: #e8323a;
+  --tw-prose-body: var(--eva-text-secondary);
+  --tw-prose-headings: var(--eva-text);
+  --tw-prose-links: var(--eva-crimson);
+  --tw-prose-bold: var(--eva-text);
+  --tw-prose-code: var(--eva-crimson);
   --tw-prose-pre-bg: #1e293b;
-  --tw-prose-quotes: #374151;
-  --tw-prose-quote-borders: #e8323a;
-  --tw-prose-hr: #f3f4f6;
+  --tw-prose-quotes: var(--eva-text-secondary);
+  --tw-prose-quote-borders: var(--eva-crimson);
+  --tw-prose-hr: var(--eva-border-light);
 }
-
-.prose img {
-  margin-top: 1.5em;
-  margin-bottom: 1.5em;
-  border-radius: 0.75rem;
-}
-
-.prose pre {
-  border-radius: 0.75rem;
-  font-size: 0.875em;
-  line-height: 1.7;
-}
-
-.prose code {
-  font-weight: 500;
-  font-size: 0.875em;
-}
-
-.prose h2 {
-  margin-top: 2em;
-  padding-bottom: 0.3em;
-  border-bottom: 1px solid #f3f4f6;
-}
-
+.prose img { margin-top: 1.5em; margin-bottom: 1.5em; border-radius: 0.75rem; }
+.prose pre { border-radius: 0.75rem; font-size: 0.875em; line-height: 1.7; }
+.prose code { font-weight: 500; font-size: 0.875em; }
+.prose h2 { margin-top: 2em; padding-bottom: 0.3em; border-bottom: 1px solid var(--eva-border-light); }
 .prose blockquote {
   font-style: normal;
-  background: #fff8f0;
-  border-left-color: #e8323a;
+  background: var(--eva-bg-alt);
+  border-left-color: var(--eva-crimson);
   padding: 0.75em 1.25em;
   border-radius: 0 0.5rem 0.5rem 0;
 }
+.prose table { font-size: 0.875em; }
+.prose th { background: var(--eva-bg-alt); font-weight: 600; }
 
-.prose table {
-  font-size: 0.875em;
+.dark .prose {
+  --tw-prose-pre-bg: #0f172a;
 }
-
-.prose th {
-  background: #fafafa;
-  font-weight: 600;
-}
-
-/* ── 滚动条样式 ── */
-::-webkit-scrollbar {
-  width: 8px;
-}
-
-::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-::-webkit-scrollbar-thumb {
-  background: #e5e7eb;
-  border-radius: 4px;
-}
-
-::-webkit-scrollbar-thumb:hover {
-  background: #d1d5db;
-}
-
-/* ── 选中颜色 ── */
-::selection {
-  background: #fce4e4;
-  color: #e8323a;
+.dark .prose blockquote {
+  background: var(--eva-bg-alt);
 }
