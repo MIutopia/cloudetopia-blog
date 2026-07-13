@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import HeroSection from '@/components/HeroSection'
+import SectionHeading from '@/components/SectionHeading'
 import PostCard from '@/components/PostCard'
 import FadeInView from '@/components/FadeInView'
 import { getPostListItems } from '@/lib/posts'
@@ -10,7 +11,7 @@ import type { Project, Member } from '@/types'
 /* ── CSS 变量工具类：精选热点区块适配亮/暗色 ── */
 const sectionBg = 'bg-[var(--eva-bg-alt)]'
 const cardBase =
-  'card-accent group rounded-2xl border border-[var(--eva-border)] bg-[var(--eva-surface)] p-6 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-[var(--eva-crimson)]/30 hover:shadow-lg hover:shadow-[var(--eva-crimson)]/5'
+  'card-accent group flex h-full flex-col rounded-2xl border border-[var(--eva-border)] bg-[var(--eva-surface)] p-6 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-[var(--eva-crimson)]/30 hover:shadow-lg hover:shadow-[var(--eva-crimson)]/5'
 const cardTitle =
   'text-lg font-bold text-[var(--eva-text)] transition-colors group-hover:text-[var(--eva-crimson)]'
 const cardDesc =
@@ -32,7 +33,7 @@ function ProjectCardHome({ project }: { project: Project }) {
       </div>
       <h3 className={cardTitle}>{project.title}</h3>
       <p className={cardDesc}>{project.description}</p>
-      <div className="mt-4 flex flex-wrap gap-1.5">
+      <div className="mt-auto flex flex-wrap gap-1.5 pt-4">
         {project.tags.slice(0, 3).map((tag) => (
           <span
             key={tag}
@@ -84,7 +85,7 @@ function MemberCardHome({ member }: { member: Member }) {
       <p className="mt-3 line-clamp-2 text-sm leading-relaxed text-[var(--eva-text-secondary)]">
         {member.bio}
       </p>
-      <div className="mt-3 flex flex-wrap gap-1.5">
+      <div className="mt-auto flex flex-wrap gap-1.5 pt-3">
         {member.tags.slice(0, 4).map((tag) => (
           <span
             key={tag}
@@ -148,6 +149,38 @@ export default function Home() {
           )}
         </div>
       </section>
+
+      {/* ── 更多文章 ── */}
+      <section className="mx-auto max-w-6xl px-4 py-20">
+        <FadeInView>
+          <SectionHeading title="最新文章" linkHref="/blog" linkText="查看全部文章 →" />
+        </FadeInView>
+        <div className="mt-10 grid gap-6 sm:grid-cols-2">
+          {latestPosts.map((post, i) => (
+            <FadeInView key={post.slug} delay={i * 0.1} intensity={2}>
+              <PostCard post={post} />
+            </FadeInView>
+          ))}
+        </div>
+      </section>
+
+      {/* ── 成员 ── */}
+      {members.length > 0 && (
+        <section className={`${sectionBg} py-20 transition-colors`}>
+          <div className="mx-auto max-w-6xl px-4">
+            <FadeInView>
+              <SectionHeading title="成员风采" linkHref="/members" linkText="查看全部成员 →" />
+            </FadeInView>
+            <div className="mt-10 grid gap-6 sm:grid-cols-2">
+              {members.map((member, i) => (
+                <FadeInView key={member.slug} delay={i * 0.1} intensity={2}>
+                  <MemberCardHome member={member} />
+                </FadeInView>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
     </div>
   )
 }

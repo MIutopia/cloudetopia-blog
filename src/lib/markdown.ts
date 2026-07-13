@@ -20,6 +20,19 @@ export function parseMarkdown(content: string): string {
   return String(result)
 }
 
+/** 将各种日期格式统一转为 YYYY-MM-DD，避免 ISO 字符串 */
+function formatDate(date: unknown): string {
+  if (date instanceof Date) {
+    return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`
+  }
+  if (typeof date === 'string' || typeof date === 'number') {
+    const d = new Date(date)
+    if (isNaN(d.getTime())) return String(date)
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+  }
+  return ''
+}
+
 export interface ParsedFrontmatter {
   data: PostFrontmatter
   content: string
@@ -30,7 +43,7 @@ export function parseFrontmatter(raw: string): ParsedFrontmatter {
   return {
     data: {
       title: data.title || '',
-      date: data.date ? new Date(data.date).toISOString() : '',
+      date: data.date ? formatDate(data.date) : '',
       description: data.description || '',
       categories: Array.isArray(data.categories) ? data.categories : [],
       tags: Array.isArray(data.tags) ? data.tags : [],
