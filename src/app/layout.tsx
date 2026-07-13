@@ -8,7 +8,8 @@ export const metadata: Metadata = {
     default: 'CloudEtopya — 明日香的云端小窝',
     template: '%s — CloudEtopya',
   },
-  description: '一个以 EVA 明日香为主题的云原生技术博客',
+  description:
+    '一个以 EVA 明日香为主题的多模块展示平台 · 云原生技术博客 · 项目展示 · 成员画廊',
 }
 
 export default function RootLayout({
