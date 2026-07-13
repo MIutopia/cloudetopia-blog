@@ -1,26 +1,92 @@
 @import "tailwindcss";
 
+/* ===== 明日香主题色彩系统 (二创日常风) ===== */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  /* 明日香标志色 */
+  --asuka-red: #E8323A;
+  --asuka-red-dark: #C62828;
+  --asuka-red-light: #FF6B74;
+
+  /* 辅助色 */
+  --warm-orange: #F5A623;
+  --soft-pink: #FF8FA3;
+  --soft-pink-light: #FFD6DE;
+  --cream: #FFF8F0;
+
+  /* 中性色 */
+  --text-primary: #2D2D2D;
+  --text-secondary: #666666;
+  --text-muted: #999999;
+  --bg-primary: #FFFFFF;
+  --bg-secondary: #FFF8F0;
+  --bg-tertiary: #FFF0E8;
+  --border-light: #F0E0D8;
+
+  /* 功能色 */
+  --accent: var(--asuka-red);
+  --accent-hover: var(--asuka-red-dark);
+  --tag-bg: #FFE8EC;
+  --tag-text: var(--asuka-red);
+}
+
+/* 暗色模式 - EVA 风格 */
+.dark {
+  --text-primary: #E8E6E3;
+  --text-secondary: #A0A0A0;
+  --text-muted: #707070;
+  --bg-primary: #1A1A2E;
+  --bg-secondary: #16213E;
+  --bg-tertiary: #0F3460;
+  --border-light: #2A2A4A;
+  --cream: #1A1A2E;
+  --tag-bg: #3A1A2E;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
+  --color-background: var(--bg-primary);
+  --color-foreground: var(--text-primary);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+/* ===== 全局样式 ===== */
+body {
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  font-family: var(--font-geist-sans), "Noto Sans SC", system-ui, sans-serif;
+  transition: background-color 0.3s ease, color 0.3s ease;
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/* 自定义滚动条 */
+::-webkit-scrollbar {
+  width: 8px;
+}
+::-webkit-scrollbar-track {
+  background: var(--bg-secondary);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--soft-pink);
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--asuka-red-light);
+}
+
+/* 明日香主题装饰线 */
+.asuka-divider {
+  height: 3px;
+  background: linear-gradient(90deg, var(--asuka-red), var(--soft-pink), transparent);
+  border: none;
+  border-radius: 2px;
+}
+
+/* 选中文本颜色 */
+::selection {
+  background: var(--soft-pink-light);
+  color: var(--asuka-red-dark);
+}
+
+/* 链接悬停效果 */
+a {
+  transition: color 0.2s ease;
 }
