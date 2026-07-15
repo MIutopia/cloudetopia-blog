@@ -1,7 +1,9 @@
 'use client'
 
 import Link from 'next/link'
-import { motion } from 'framer-motion'
+import { motion, AnimatePresence } from 'framer-motion'
+import { useState, useRef, useEffect } from 'react'
+import { useRouter } from 'next/navigation'
 import ParticleField from './ParticleField'
 
 const containerVariants = {
@@ -20,7 +22,124 @@ const itemVariants = {
   },
 }
 
+/* ── 类型 ── */
+interface LatestItem {
+  title: string
+  slug: string
+  href: string
+  type: 'blog' | 'project' | 'gallery'
+  date: string
+}
+
+const TYPE_META: Record<string, { label: string; color: string }> = {
+  blog: { label: '文章', color: '#DA291C' },
+  project: { label: '项目', color: '#FF6D00' },
+  gallery: { label: '作品', color: '#FFAB00' },
+}
+
+/* ── 最新内容浮层 ── */
+function LatestPopover({
+  items,
+  onClose,
+}: {
+  items: LatestItem[]
+  onClose: () => void
+}) {
+  const ref = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    const handleClick = (e: MouseEvent) => {
+      if (ref.current && !ref.current.contains(e.target as Node)) onClose()
+    }
+    const handleEsc = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose()
+    }
+    document.addEventListener('mousedown', handleClick)
+    document.addEventListener('keydown', handleEsc)
+    return () => {
+      document.removeEventListener('mousedown', handleClick)
+      document.removeEventListener('keydown', handleEsc)
+    }
+  }, [onClose])
+
+  return (
+    <motion.div
+      ref={ref}
+      initial={{ opacity: 0, y: -8, scale: 0.95 }}
+      animate={{ opacity: 1, y: 0, scale: 1 }}
+      exit={{ opacity: 0, y: -8, scale: 0.95 }}
+      transition={{ duration: 0.2, ease: 'easeOut' }}
+      className="absolute bottom-full left-1/2 z-50 mb-3 w-80 -translate-x-1/2"
+    >
+      {/* 箭头 */}
+      <div className="absolute -bottom-1.5 left-1/2 h-3 w-3 -translate-x-1/2 rotate-45 bg-white/10 backdrop-blur-xl" />
+      <div className="overflow-hidden rounded-2xl border border-white/10 bg-black/60 p-2 backdrop-blur-xl">
+        <div className="mb-1 flex items-center justify-between px-2 py-1">
+          <span className="text-xs font-semibold tracking-wider text-white/60 uppercase">
+            最近更新
+          </span>
+          <Link
+            href="/archives"
+            onClick={onClose}
+            className="text-xs text-[#DA291C]/70 transition-colors hover:text-[#DA291C]"
+          >
+            查看全部 →
+          </Link>
+        </div>
+        <div className="space-y-0.5">
+          {items.map((item) => {
+            const meta = TYPE_META[item.type] || { label: item.type, color: '#A0A0B8' }
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                onClick={onClose}
+                className="group flex items-center gap-3 rounded-xl px-2 py-2 transition-colors hover:bg-white/5"
+              >
+                <span
+                  className="shrink-0 rounded-md px-2 py-0.5 text-[10px] font-semibold leading-relaxed"
+                  style={{ color: meta.color, backgroundColor: `${meta.color}18` }}
+                >
+                  {meta.label}
+                </span>
+                <span className="min-w-0 truncate text-sm text-white/70 transition-colors group-hover:text-white/90">
+                  {item.title}
+                </span>
+              </Link>
+            )
+          })}
+        </div>
+      </div>
+    </motion.div>
+  )
+}
+
+/* ═══════════════════════════════════════════════
+   HeroSection
+   ═══════════════════════════════════════════════ */
 export default function HeroSection() {
+  const [searchQuery, setSearchQuery] = useState('')
+  const [showLatest, setShowLatest] = useState(false)
+  const [latestItems, setLatestItems] = useState<LatestItem[]>([])
+  const router = useRouter()
+  const searchRef = useRef<HTMLInputElement>(null)
+
+  const handleSearch = (e: React.FormEvent) => {
+    e.preventDefault()
+    const q = searchQuery.trim()
+    if (q) router.push(`/search?q=${encodeURIComponent(q)}`)
+  }
+
+  /* ── 获取最新内容 ── */
+  useEffect(() => {
+    if (showLatest && latestItems.length === 0) {
+      fetch('/api/latest')
+        .then((r) => r.json())
+        .then((data) => setLatestItems(data.items || []))
+        .catch(() => {})
+    }
+  }, [showLatest, latestItems.length])
+
   return (
     <section className="eva-grid relative flex min-h-screen items-center justify-center overflow-hidden bg-gradient-to-b from-[#0A0A14] via-[#120A18] to-[#1A0A0F]">
       {/* 粒子背景 */}
@@ -104,45 +223,81 @@ export default function HeroSection() {
         {/* 副标题 */}
         <motion.p
           variants={itemVariants}
-          className="mx-auto mb-10 max-w-xl text-lg leading-relaxed text-[#A0A0B8]"
+          className="mx-auto mb-8 max-w-xl text-lg leading-relaxed text-[#A0A0B8]"
         >
           明日香的云端小窝 · 探索云原生技术，展示精彩项目，汇聚社区成员
         </motion.p>
 
-        {/* CTA 按钮组 */}
+        {/* ════════ 搜索栏 ════════ */}
+        <motion.div variants={itemVariants} className="mx-auto mb-8 max-w-lg">
+          <form onSubmit={handleSearch} className="relative">
+            <svg
+              className="pointer-events-none absolute left-5 top-1/2 h-5 w-5 -translate-y-1/2 text-white/50"
+              viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}
+            >
+              <circle cx="11" cy="11" r="8" />
+              <path strokeLinecap="round" d="M21 21l-4.35-4.35" />
+            </svg>
+            <input
+              ref={searchRef}
+              type="text"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="搜索文章、项目、成员..."
+              className="w-full rounded-2xl border border-white/25 bg-white/10 py-3.5 pl-12 pr-5 text-sm text-white placeholder-white/50 outline-none shadow-lg shadow-black/30 backdrop-blur-sm transition-all duration-300 focus:border-[#DA291C]/60 focus:bg-[#DA291C]/10 focus:shadow-[0_0_30px_rgba(218,41,28,0.25)]"
+            />
+            {searchQuery && (
+              <button
+                type="submit"
+                className="absolute right-2 top-1/2 -translate-y-1/2 rounded-xl bg-[#DA291C] px-4 py-1.5 text-xs font-semibold text-white transition-all hover:bg-[#FF1744]"
+              >
+                搜索
+              </button>
+            )}
+          </form>
+        </motion.div>
+
+        {/* ════════ 发现按钮组 ════════ */}
         <motion.div
           variants={itemVariants}
           className="flex flex-wrap justify-center gap-4"
         >
+          {/* 随机探索 */}
           <Link
-            href="/projects"
-            className="btn-glow inline-flex items-center gap-2 rounded-full bg-[#DA291C] px-8 py-3 text-sm font-semibold text-white shadow-lg shadow-[#DA291C]/25 transition-all hover:bg-[#FF1744]"
+            href="/random"
+            className="btn-glow inline-flex items-center gap-2 rounded-full border border-white/20 bg-black/30 px-7 py-3 text-sm font-semibold text-white backdrop-blur-md transition-all hover:border-[#DA291C]/60 hover:bg-[#DA291C]/20"
           >
-            <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5}>
-              <path strokeLinecap="round" strokeLinejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
-            </svg>
-            探索项目
+            <span className="text-lg leading-none">🎲</span>
+            随机探索
           </Link>
 
-          <Link
-            href="/blog"
-            className="btn-glow inline-flex items-center gap-2 rounded-full border border-white/20 bg-black/30 px-8 py-3 text-sm font-semibold text-white backdrop-blur-md transition-all hover:border-[#DA291C]/60 hover:bg-[#DA291C]/20"
-          >
-            <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5}>
-              <path strokeLinecap="round" strokeLinejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
-            </svg>
-            浏览博客
-          </Link>
+          {/* 最新上架 */}
+          <div className="relative">
+            <button
+              onClick={() => setShowLatest((v) => !v)}
+              className="btn-glow inline-flex items-center gap-2 rounded-full border border-white/20 bg-black/30 px-7 py-3 text-sm font-semibold text-white backdrop-blur-md transition-all hover:border-[#DA291C]/60 hover:bg-[#DA291C]/20"
+            >
+              <span className="text-lg leading-none">🔥</span>
+              最新上架
+              <svg
+                className={`h-3.5 w-3.5 text-white/40 transition-transform duration-200 ${
+                  showLatest ? 'rotate-180' : ''
+                }`}
+                viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}
+              >
+                <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
+              </svg>
+            </button>
 
-          <Link
-            href="/members"
-            className="btn-glow inline-flex items-center gap-2 rounded-full border border-white/20 bg-black/30 px-8 py-3 text-sm font-semibold text-white backdrop-blur-md transition-all hover:border-[#DA291C]/60 hover:bg-[#DA291C]/20"
-          >
-            <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5}>
-              <path strokeLinecap="round" strokeLinejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
-            </svg>
-            认识成员
-          </Link>
+            <AnimatePresence>
+              {showLatest && (
+                <LatestPopover
+                  items={latestItems}
+                  onClose={() => setShowLatest(false)}
+                />
+              )}
+            </AnimatePresence>
+          </div>
         </motion.div>
       </motion.div>
 
