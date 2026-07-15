@@ -19,7 +19,7 @@ export default function Header() {
 
   return (
     <header className="header-underline sticky top-0 z-50 w-full bg-[#0A0A14]/60 backdrop-blur-xl">
-      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4">
+      <div className="mx-auto flex h-16 w-full max-w-none items-center justify-between px-6 lg:px-12 xl:px-20">
         {/* Logo */}
         <Link
           href="/"
