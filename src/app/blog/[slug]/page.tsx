@@ -1,6 +1,7 @@
 import { notFound } from 'next/navigation'
 import Link from 'next/link'
 import TagBadge from '@/components/TagBadge'
+import MermaidRenderer from '@/components/MermaidRenderer'
 import { getPostBySlug, getAllSlugs } from '@/lib/posts'
 import type { Metadata } from 'next'
 import type { Post } from '@/types'
@@ -43,6 +44,7 @@ function PostContent({ post }: { post: Post }) {
         )}
       </header>
       <div dangerouslySetInnerHTML={{ __html: post.content }} />
+      <MermaidRenderer />
     </article>
   )
 }
